@@ -1,0 +1,124 @@
+// ═══════════════════════════════════════════════════════════════════════════
+//  FRAUD MULTIVERSE – TigerGraph GSQL Schema + Queries
+//  Run these in TigerGraph Cloud Studio (GSQL Editor)
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ── STEP 1: Create graph ────────────────────────────────────────────────────
+CREATE GRAPH FraudMultiverse()
+
+// ── STEP 2: Vertex types ────────────────────────────────────────────────────
+USE GRAPH FraudMultiverse
+
+CREATE VERTEX Phone (
+    PRIMARY_ID phone_number STRING,
+    label      STRING,
+    fraud_flag BOOL DEFAULT FALSE,
+    risk_score INT  DEFAULT 0
+) WITH STATS="OUTDEGREE_BY_EDGETYPE", PRIMARY_ID_AS_ATTRIBUTE="true"
+
+CREATE VERTEX UPI (
+    PRIMARY_ID upi_id    STRING,
+    label      STRING,
+    fraud_flag BOOL DEFAULT FALSE
+) WITH PRIMARY_ID_AS_ATTRIBUTE="true"
+
+CREATE VERTEX Telegram (
+    PRIMARY_ID tg_handle STRING,
+    label      STRING,
+    fraud_flag BOOL DEFAULT FALSE
+) WITH PRIMARY_ID_AS_ATTRIBUTE="true"
+
+CREATE VERTEX Device (
+    PRIMARY_ID device_id STRING,
+    label      STRING,
+    fraud_flag BOOL DEFAULT FALSE
+) WITH PRIMARY_ID_AS_ATTRIBUTE="true"
+
+// ── STEP 3: Edge types ──────────────────────────────────────────────────────
+CREATE DIRECTED EDGE linked_to (
+    FROM Phone, TO Telegram
+  | FROM Phone, TO UPI
+  | FROM Phone, TO Device
+)
+
+CREATE DIRECTED EDGE transacted_with (
+    FROM Phone, TO UPI
+  | FROM UPI,   TO UPI
+) WITH STATS="OUTDEGREE_BY_EDGETYPE"
+
+CREATE UNDIRECTED EDGE shares_device (
+    FROM Phone,  TO Device
+  | FROM Device, TO Phone
+)
+
+// ── STEP 4: Install schema ──────────────────────────────────────────────────
+INSTALL QUERY ALL
+
+// ── STEP 5: Insert sample data ─────────────────────────────────────────────
+USE GRAPH FraudMultiverse
+
+// ---- Vertices ----
+INSERT INTO Phone  VALUES ("9876543210", "9876543210",  FALSE, 0)
+INSERT INTO Phone  VALUES ("9123456789", "9123456789",  TRUE,  85)
+INSERT INTO Phone  VALUES ("8800001234", "8800001234",  FALSE, 10)
+INSERT INTO Phone  VALUES ("7700009999", "7700009999",  TRUE,  90)
+INSERT INTO Phone  VALUES ("6600008888", "6600008888",  FALSE, 5)
+
+INSERT INTO UPI    VALUES ("upi_scam001", "upi_scam001", TRUE)
+INSERT INTO UPI    VALUES ("upi_safe002", "upi_safe002", FALSE)
+INSERT INTO UPI    VALUES ("upi_launder3","upi_launder3",TRUE)
+
+INSERT INTO Telegram VALUES ("tg_scam999",   "tg_scam999",   TRUE)
+INSERT INTO Telegram VALUES ("tg_legit123",  "tg_legit123",  FALSE)
+
+INSERT INTO Device VALUES ("dev_shared01", "dev_shared01", TRUE)
+INSERT INTO Device VALUES ("dev_clean02",  "dev_clean02",  FALSE)
+INSERT INTO Device VALUES ("dev_burner03", "dev_burner03", TRUE)
+
+// ---- Edges ----
+INSERT INTO transacted_with VALUES ("9876543210", "upi_scam001")
+INSERT INTO transacted_with VALUES ("9876543210", "upi_safe002")
+INSERT INTO transacted_with VALUES ("9123456789", "upi_scam001")
+INSERT INTO transacted_with VALUES ("9123456789", "upi_launder3")
+INSERT INTO transacted_with VALUES ("7700009999", "upi_launder3")
+
+INSERT INTO shares_device   VALUES ("9876543210", "dev_shared01")
+INSERT INTO shares_device   VALUES ("9123456789", "dev_shared01")
+INSERT INTO shares_device   VALUES ("8800001234", "dev_clean02")
+INSERT INTO shares_device   VALUES ("7700009999", "dev_burner03")
+
+INSERT INTO linked_to VALUES ("9876543210", "tg_scam999")
+INSERT INTO linked_to VALUES ("9123456789", "tg_scam999")
+INSERT INTO linked_to VALUES ("8800001234", "tg_legit123")
+
+// ── STEP 6: K-Hop query ─────────────────────────────────────────────────────
+CREATE QUERY k_hop (VERTEX<Phone> source_id, INT k = 2) FOR GRAPH FraudMultiverse {
+
+    OrAccum<BOOL> @visited;
+    SetAccum<VERTEX> @@all_nodes;
+    SetAccum<EDGE>   @@all_edges;
+
+    start = {source_id};
+    @@all_nodes += source_id;
+
+    FOREACH i IN RANGE[1, k] DO
+        nbrs = SELECT t FROM start:s -(linked_to|transacted_with|shares_device:e)- :t
+               WHERE NOT t.@visited
+               ACCUM  t.@visited  += TRUE,
+                      @@all_nodes += t,
+                      @@all_edges += e;
+        start = nbrs;
+    END;
+
+    nodes = {@@all_nodes};
+    PRINT nodes [nodes.label, nodes.fraud_flag];
+
+    edges = SELECT s FROM nodes:s -(linked_to|transacted_with|shares_device:e)- nodes:t
+            ACCUM @@all_edges += e;
+    PRINT @@all_edges;
+}
+
+INSTALL QUERY k_hop
+
+// ── STEP 7: Test the query ──────────────────────────────────────────────────
+RUN QUERY k_hop("9876543210", 2)

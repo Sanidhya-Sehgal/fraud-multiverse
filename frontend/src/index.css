@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-void:       #050508;
+  --bg-surface:    #0b0c14;
+  --bg-card:       #0f1120;
+  --bg-card-hover: #141628;
+  --border:        #1e2240;
+  --border-bright: #2a3060;
+
+  --accent-blue:    #4f8cff;
+  --accent-cyan:    #00e5c8;
+  --accent-red:     #ff3b5c;
+  --accent-yellow:  #ffc132;
+  --accent-purple:  #9966ff;
+
+  --text-primary:   #e8eaf6;
+  --text-secondary: #7c85b0;
+  --text-dim:       #3d4470;
+
+  --glow-red:    0 0 20px rgba(255, 59, 92, 0.4);
+  --glow-yellow: 0 0 20px rgba(255, 193, 50, 0.4);
+  --glow-blue:   0 0 20px rgba(79, 140, 255, 0.4);
+  --glow-cyan:   0 0 20px rgba(0, 229, 200, 0.4);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100%;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-void); }
+::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+
+/* ── Grid noise background ─────────────────────────────────── */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(79,140,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,140,255,0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* ── Glass card ────────────────────────────────────────────── */
+.glass {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+
+.glass:hover {
+  border-color: var(--border-bright);
+}
+
+/* ── Glowing borders ───────────────────────────────────────── */
+.glow-red    { box-shadow: var(--glow-red);    border-color: rgba(255,59,92,0.5) !important; }
+.glow-yellow { box-shadow: var(--glow-yellow); border-color: rgba(255,193,50,0.5) !important; }
+.glow-blue   { box-shadow: var(--glow-blue);   border-color: rgba(79,140,255,0.5) !important; }
+.glow-cyan   { box-shadow: var(--glow-cyan);   border-color: rgba(0,229,200,0.5) !important; }
+
+/* ── Input ─────────────────────────────────────────────────── */
+.fm-input {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.fm-input:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 2px rgba(0,229,200,0.15);
+}
+.fm-input::placeholder { color: var(--text-dim); }
+
+/* ── Button ────────────────────────────────────────────────── */
+.fm-btn {
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+  color: #050508;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+  text-transform: uppercase;
+}
+.fm-btn:hover  { opacity: 0.9; box-shadow: var(--glow-cyan); }
+.fm-btn:active { transform: scale(0.97); }
+.fm-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.fm-btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border-bright);
+  color: var(--text-secondary);
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.fm-btn-ghost:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+/* ── Score ring animation ──────────────────────────────────── */
+@keyframes score-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+.score-animate { animation: score-pulse 2s ease-in-out infinite; }
+
+/* ── Scan lines ────────────────────────────────────────────── */
+@keyframes scanline {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+.scanline {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0,229,200,0.06), transparent);
+  pointer-events: none;
+  animation: scanline 8s linear infinite;
+  z-index: 9999;
+}
+
+/* ── Tag ────────────────────────────────────────────────────── */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ── Fade in ─────────────────────────────────────────────────*/
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp 0.4s ease forwards; }
+
+/* ── Pulse dot ───────────────────────────────────────────────*/
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.8); }
+}
+.pulse-dot { animation: pulseDot 1.5s ease-in-out infinite; }
+
+/* ── Loading spinner ─────────────────────────────────────────*/
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border-bright);
+  border-top-color: var(--accent-cyan);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
