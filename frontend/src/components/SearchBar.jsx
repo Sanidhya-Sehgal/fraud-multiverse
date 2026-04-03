@@ -1,10 +1,13 @@
 import { useState } from 'react'
 
 const TABS = [
-  { id: 'auto',    label: '🔮 Auto',    placeholder: 'Enter anything — phone, email, UPI, or paste a message…' },
+  { id: 'auto',    label: 'Auto',       placeholder: 'Enter phone, IP, email, UPI, domain, username, or message…' },
   { id: 'phone',   label: '📱 Phone',   placeholder: 'e.g. 9876543210 or +91-98765-43210' },
+  { id: 'ip',      label: '🧭 IP',      placeholder: 'e.g. 8.8.8.8 or 1.1.1.1' },
   { id: 'email',   label: '✉️ Email',   placeholder: 'e.g. support@sbi-bank-alert.xyz' },
   { id: 'upi',     label: '💳 UPI',     placeholder: 'e.g. helpdesk@paytm or reward@ybl' },
+  { id: 'domain',  label: '🌐 Domain',  placeholder: 'e.g. suspicious-alerts.xyz' },
+  { id: 'username',label: '👤 Username',placeholder: 'e.g. @support_team_007 or helpdesk_kyc' },
   { id: 'message', label: '💬 Message', placeholder: 'Paste the full suspicious SMS or WhatsApp message here…' },
 ]
 
@@ -13,6 +16,11 @@ const EXAMPLES = {
     { label: 'Scam (in DB)',       value: '9999999999' },
     { label: 'Bulk prefix (TRAI)', value: '1400001234' },
     { label: 'Clean number',       value: '+91 98765 43210' },
+  ],
+  ip: [
+    { label: 'Public DNS',         value: '8.8.8.8' },
+    { label: 'Cloud DNS',          value: '1.1.1.1' },
+    { label: 'Private LAN',        value: '192.168.1.1' },
   ],
   email: [
     { label: 'Phishing domain',    value: 'kyc@rbi-india-official.xyz' },
@@ -23,6 +31,16 @@ const EXAMPLES = {
     { label: 'Scam keyword',       value: 'reward@ybl' },
     { label: 'Legit ID',           value: 'john@oksbi' },
     { label: 'Fake support',       value: 'helpdesk@upi' },
+  ],
+  domain: [
+    { label: 'Possible phishing',  value: 'sbi-kyc-alert.xyz' },
+    { label: 'Likely safe',        value: 'sbi.co.in' },
+    { label: 'Suspicious style',   value: 'paytm-secure-verify.click' },
+  ],
+  username: [
+    { label: 'Telegram handle',    value: '@helpdesk_kyc' },
+    { label: 'Impersonation-like', value: 'rbi_support_fast' },
+    { label: 'Generic user',       value: 'john_doe_91' },
   ],
   message: [
     { label: 'KYC scam',           value: 'Your SBI account KYC has expired. Update immediately at sbi-kyc-alert.com or your account will be blocked within 24 hours.' },

@@ -3,6 +3,7 @@ phone_service.py – Real phone number fraud detection
 Uses: local fraud DB + pattern analysis + phonenumbers library
 """
 import json, re, os, phonenumbers
+from phonenumbers import carrier, geocoder, timezone
 from pathlib import Path
 
 DB_PATH = Path(__file__).parent.parent / "data" / "fraud_db.json"
@@ -39,12 +40,15 @@ def analyze_phone(raw_number: str) -> dict:
             "possible":      possible,
             "national":      phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.NATIONAL),
             "international": phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.INTERNATIONAL),
+            "carrier":       carrier.name_for_number(parsed, "en") or None,
+            "location":      geocoder.description_for_number(parsed, "en") or None,
+            "time_zones":    list(timezone.time_zones_for_number(parsed)),
         }
         if not valid:
             flags.append("Number fails international validity check")
             score += 15
     except Exception:
-        meta = {"valid": False, "country": "Unknown"}
+        meta = {"valid": False, "country": "Unknown", "carrier": None, "location": None, "time_zones": []}
         flags.append("Could not parse number format")
         score += 10
 

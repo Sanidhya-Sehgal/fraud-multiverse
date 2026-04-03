@@ -9,29 +9,32 @@ export default function StatsBar() {
   }, [])
 
   const items = stats ? [
-    { label: 'Phone DB',   value: stats.scam_numbers, icon: '📱' },
-    { label: 'Email DB',   value: stats.scam_emails,  icon: '✉️' },
-    { label: 'UPI DB',     value: stats.scam_upi,     icon: '💳' },
-    { label: 'Domains',    value: stats.scam_domains,  icon: '🌐' },
-    { label: 'ML Engine',  value: 'Active',            icon: '🤖' },
+    { label: 'Phone DB',   value: stats.scam_numbers },
+    { label: 'Email DB',   value: stats.scam_emails },
+    { label: 'UPI DB',     value: stats.scam_upi },
+    { label: 'Domain DB',  value: stats.scam_domains },
+    { label: 'ML',         value: 'Active' },
   ] : []
 
   return (
     <div style={{
       display: 'flex', alignItems: 'center', gap: 16,
-      padding: '0 20px', height: '100%',
+      padding: '0 10px', height: '100%',
     }}>
-      {items.map(({ label, value, icon }) => (
-        <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 12 }}>{icon}</span>
-          <span style={{ fontSize: 10, color: 'var(--dim)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}:</span>
-          <span className="mono" style={{ fontSize: 10, color: 'var(--cyan)' }}>{value}</span>
+      {items.map(({ label, value }) => (
+        <div key={label} style={{
+          display: 'flex', alignItems: 'center', gap: 6,
+          background: 'var(--card2)', border: '1px solid var(--border)',
+          borderRadius: 99, padding: '4px 8px',
+        }}>
+          <span style={{ fontSize: 10, color: 'var(--dim)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</span>
+          <span className="mono" style={{ fontSize: 10, color: 'var(--text)' }}>{value}</span>
         </div>
       ))}
       {stats && (
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center' }}>
           <span style={{ fontSize: 10, color: 'var(--dim)' }}>Engine:</span>
-          <span style={{ fontSize: 10, color: 'var(--green)' }}>{stats.ml_model}</span>
+          <span style={{ fontSize: 10, color: 'var(--text)' }}>{stats.ml_model}</span>
         </div>
       )}
     </div>

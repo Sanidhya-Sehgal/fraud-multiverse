@@ -43,77 +43,46 @@ export default function App() {
     : 'var(--green)'
 
   return (
-    <div style={{
-      width: '100vw', height: '100vh',
-      display: 'flex', flexDirection: 'column',
-      background: 'var(--bg)', overflow: 'hidden',
-    }}>
-
-      {/* ── Header ─────────────────────────────────────────────────────── */}
-      <header style={{
-        height: 54, flexShrink: 0,
-        background: 'var(--surface)',
-        borderBottom: '1px solid var(--border)',
-        display: 'flex', alignItems: 'center',
-        padding: '0 20px', gap: 16,
-      }}>
-        {/* Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-          <div style={{
-            width: 32, height: 32, borderRadius: 8,
-            background: 'linear-gradient(135deg, #f43f5e, #8b5cf6)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 16, boxShadow: '0 0 14px rgba(139,92,246,.35)',
-          }}>🛡️</div>
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="topbar-brand">
+          <div className="topbar-logo">FM</div>
           <div>
-            <div style={{ fontWeight: 800, fontSize: 16, letterSpacing: '-0.02em', lineHeight: 1 }}>
-              Fraud<span style={{ color: 'var(--cyan)' }}>Multiverse</span>
-            </div>
-            <div className="mono" style={{ fontSize: 9, color: 'var(--dim)', letterSpacing: '0.1em' }}>
-              REAL-TIME SCAM DETECTION
-            </div>
+            <div style={{ fontWeight: 800, fontSize: 15, lineHeight: 1.1 }}>Fraud Multiverse</div>
+            <div style={{ fontSize: 11, color: 'var(--dim)' }}>Live trust checks for digital identities</div>
           </div>
         </div>
 
-        {/* Stats bar fills center */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <StatsBar />
         </div>
 
-        {/* API status */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div className={apiOnline ? 'pulse' : ''} style={{
-            width: 7, height: 7, borderRadius: '50%',
+            width: 8,
+            height: 8,
+            borderRadius: '50%',
             background: apiOnline === null ? 'var(--dim)' : apiOnline ? 'var(--green)' : 'var(--red)',
-            boxShadow: apiOnline ? '0 0 6px var(--green)' : 'none',
           }} />
           <span className="mono" style={{ fontSize: 10, color: 'var(--muted)' }}>
-            {apiOnline === null ? 'Connecting…' : apiOnline ? 'API Online' : 'Backend Offline'}
+            {apiOnline === null ? 'connecting' : apiOnline ? 'api online' : 'api offline'}
           </span>
         </div>
       </header>
 
-      {/* ── Main 3-column layout ────────────────────────────────────────── */}
-      <main style={{
-        flex: 1, display: 'grid',
-        gridTemplateColumns: '320px 1fr 320px',
-        gap: 12, padding: 12,
-        overflow: 'hidden', minHeight: 0,
-      }}>
-
-        {/* ── LEFT: Search + History ──────────────────────────────────── */}
-        <aside className="glass" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}>
+      <main className="layout">
+        <aside className="glass panel left-panel" style={{ display: 'flex', flexDirection: 'column' }}>
           {/* Tab switcher */}
           <div style={{
             display: 'flex', borderBottom: '1px solid var(--border)',
             flexShrink: 0,
           }}>
-            {[['search', '🔍 Search'], ['history', `🕐 History${history.length ? ` (${history.length})` : ''}`]].map(([id, label]) => (
+            {[['search', 'Search'], ['history', `History${history.length ? ` (${history.length})` : ''}`]].map(([id, label]) => (
               <button key={id} onClick={() => setLeftTab(id)} style={{
                 flex: 1, padding: '10px 0', border: 'none', cursor: 'pointer',
                 background: 'transparent', fontSize: 12, fontWeight: 600,
-                color: leftTab === id ? 'var(--cyan)' : 'var(--dim)',
-                borderBottom: leftTab === id ? '2px solid var(--cyan)' : '2px solid transparent',
+                color: leftTab === id ? 'var(--text)' : 'var(--dim)',
+                borderBottom: leftTab === id ? '2px solid #191919' : '2px solid transparent',
                 transition: 'all .15s',
               }}>
                 {label}
@@ -133,15 +102,14 @@ export default function App() {
           </div>
         </aside>
 
-        {/* ── CENTER: Result visualization ─────────────────────────────── */}
-        <section className="glass" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}>
+        <section className="glass panel center-panel" style={{ display: 'flex', flexDirection: 'column' }}>
           {/* Center header */}
           <div style={{
             padding: '10px 16px', borderBottom: '1px solid var(--border)',
             display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0,
           }}>
-            <span className="mono" style={{ fontSize: 10, color: 'var(--dim)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-              Detection Report
+            <span className="mono" style={{ fontSize: 10, color: 'var(--dim)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              Analysis Report
             </span>
             {result && (
               <>
@@ -157,10 +125,10 @@ export default function App() {
           {error && (
             <div style={{
               padding: '10px 16px', fontSize: 13, color: 'var(--red)',
-              background: 'rgba(244,63,94,.07)', borderBottom: '1px solid rgba(244,63,94,.2)',
+              background: 'rgba(220,38,38,.08)', borderBottom: '1px solid rgba(220,38,38,.2)',
               flexShrink: 0,
             }}>
-              ⚠ {error} — is the FastAPI backend running on port 8000?
+              {error} - backend request failed
             </div>
           )}
 
@@ -171,26 +139,27 @@ export default function App() {
                 height: '100%', display: 'flex', flexDirection: 'column',
                 alignItems: 'center', justifyContent: 'center', gap: 16, textAlign: 'center',
               }}>
-                {/* How it works */}
-                <div style={{ fontSize: 40 }}>🛡️</div>
+                <div style={{ fontSize: 34 }}>Shielded Lookup</div>
                 <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)' }}>
-                  Real-Time Fraud Detection
+                  Minimal, fast, structured risk checks
                 </h2>
                 <p style={{ color: 'var(--muted)', fontSize: 14, maxWidth: 420, lineHeight: 1.6 }}>
-                  Powered by ML + fraud databases + pattern analysis. Detects scams across phone numbers, emails, UPI IDs, and messages in real time.
+                  Detect risk signals across phone number, IP address, email, UPI ID, domain, username, and messages with live API enrichments.
                 </p>
                 <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }}>
                   {[
-                    { icon: '📱', label: 'Phone Numbers', desc: 'TRAI DB + prefix analysis' },
-                    { icon: '✉️', label: 'Email Addresses', desc: 'Domain + phishing detection' },
-                    { icon: '💳', label: 'UPI IDs', desc: 'Handle + keyword analysis' },
-                    { icon: '💬', label: 'Messages', desc: 'ML classifier + pattern rules' },
+                    { icon: 'Phone', label: 'Phone', desc: 'Fraud db + telecom heuristics' },
+                    { icon: 'IP', label: 'IP', desc: 'Geo + ASN + routing checks' },
+                    { icon: 'Email', label: 'Email', desc: 'Validation + spoofing signals' },
+                    { icon: 'UPI', label: 'UPI', desc: 'Handle + impersonation checks' },
+                    { icon: 'Domain', label: 'Domain', desc: 'RDAP + infrastructure checks' },
+                    { icon: 'User', label: 'Username', desc: 'Sherlock-style social scan' },
                   ].map(({ icon, label, desc }) => (
                     <div key={label} style={{
-                      background: 'var(--surface)', border: '1px solid var(--border)',
+                      background: 'var(--card2)', border: '1px solid var(--border)',
                       borderRadius: 10, padding: '12px 16px', width: 160, textAlign: 'center',
                     }}>
-                      <div style={{ fontSize: 24, marginBottom: 6 }}>{icon}</div>
+                      <div className="mono" style={{ fontSize: 11, color: 'var(--dim)', marginBottom: 6 }}>{icon}</div>
                       <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 3 }}>{label}</div>
                       <div style={{ fontSize: 11, color: 'var(--dim)' }}>{desc}</div>
                     </div>
@@ -198,10 +167,10 @@ export default function App() {
                 </div>
                 <div style={{
                   marginTop: 8, padding: '10px 18px',
-                  background: 'rgba(6,182,212,.06)', border: '1px solid rgba(6,182,212,.2)',
-                  borderRadius: 8, fontSize: 12, color: 'var(--cyan)',
+                  background: '#f5f5f4', border: '1px solid var(--border)',
+                  borderRadius: 8, fontSize: 12, color: 'var(--muted)',
                 }}>
-                  💡 Type anything in the search box — it auto-detects what kind of input it is
+                  Auto-detection first, then source-specific enrichment and graph storage.
                 </div>
               </div>
             )}
@@ -216,11 +185,10 @@ export default function App() {
           </div>
         </section>
 
-        {/* ── RIGHT: Tips + Resources ───────────────────────────────────── */}
-        <aside className="glass" style={{ display: 'flex', flexDirection: 'column', overflow: 'auto', minHeight: 0 }}>
+        <aside className="glass panel right-panel" style={{ display: 'flex', flexDirection: 'column', overflow: 'auto' }}>
           <div style={{ padding: '10px 16px', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
             <span className="mono" style={{ fontSize: 10, color: 'var(--dim)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-              Fraud Awareness
+              Guidance
             </span>
           </div>
 
@@ -228,7 +196,7 @@ export default function App() {
             {/* Emergency helplines */}
             <div style={{ marginBottom: 16 }}>
               <div style={{ fontSize: 11, color: 'var(--dim)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8 }}>
-                🆘 Emergency Helplines
+                Emergency Helplines
               </div>
               {[
                 { num: '1930',            label: 'Cyber Crime Helpline',   color: 'var(--red)'    },
@@ -238,7 +206,7 @@ export default function App() {
               ].map(({ num, label, color }) => (
                 <div key={num} style={{
                   display: 'flex', alignItems: 'center', gap: 10,
-                  background: 'var(--surface)', border: '1px solid var(--border)',
+                  background: 'var(--card2)', border: '1px solid var(--border)',
                   borderRadius: 8, padding: '8px 12px', marginBottom: 5,
                 }}>
                   <span className="mono" style={{ fontSize: 15, fontWeight: 800, color }}>{num}</span>
@@ -250,7 +218,7 @@ export default function App() {
             {/* Report portals */}
             <div style={{ marginBottom: 16 }}>
               <div style={{ fontSize: 11, color: 'var(--dim)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8 }}>
-                📋 Report Portals
+                Report Portals
               </div>
               {[
                 { label: 'cybercrime.gov.in',           href: 'https://cybercrime.gov.in',                                           desc: 'National Cyber Crime Portal' },
@@ -260,14 +228,14 @@ export default function App() {
               ].map(({ label, href, desc }) => (
                 <a key={label} href={href} target="_blank" rel="noopener noreferrer" style={{
                   display: 'block', textDecoration: 'none',
-                  background: 'var(--surface)', border: '1px solid var(--border)',
+                  background: 'var(--card2)', border: '1px solid var(--border)',
                   borderRadius: 8, padding: '8px 12px', marginBottom: 5,
                   transition: 'border-color .15s',
                 }}
-                onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--cyan)'}
+                onMouseEnter={e => e.currentTarget.style.borderColor = '#a8a29e'}
                 onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
                 >
-                  <div style={{ fontSize: 12, color: 'var(--cyan)', fontWeight: 600 }}>{label} ↗</div>
+                  <div style={{ fontSize: 12, color: 'var(--text)', fontWeight: 700 }}>{label} ↗</div>
                   <div style={{ fontSize: 11, color: 'var(--dim)', marginTop: 1 }}>{desc}</div>
                 </a>
               ))}
@@ -276,7 +244,7 @@ export default function App() {
             {/* Common scam types */}
             <div style={{ marginBottom: 16 }}>
               <div style={{ fontSize: 11, color: 'var(--dim)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8 }}>
-                ⚡ Common Scam Tactics
+                Common Scam Tactics
               </div>
               {[
                 { title: 'KYC Expiry Scam',     desc: 'Fake messages saying your Aadhaar/bank KYC has expired. Real banks NEVER send links for KYC.', color: 'var(--red)'    },
@@ -289,7 +257,7 @@ export default function App() {
                 <div key={title} style={{
                   borderLeft: `3px solid ${color}`,
                   padding: '8px 10px', marginBottom: 8,
-                  background: 'var(--surface)', borderRadius: '0 6px 6px 0',
+                  background: 'var(--card2)', borderRadius: '0 6px 6px 0',
                 }}>
                   <div style={{ fontSize: 12, fontWeight: 600, color, marginBottom: 2 }}>{title}</div>
                   <div style={{ fontSize: 11, color: 'var(--dim)', lineHeight: 1.5 }}>{desc}</div>
@@ -300,7 +268,7 @@ export default function App() {
             {/* Golden rules */}
             <div>
               <div style={{ fontSize: 11, color: 'var(--dim)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8 }}>
-                🔒 Golden Rules
+                Golden Rules
               </div>
               {[
                 'Never share OTP, PIN, or password with anyone',
@@ -311,7 +279,7 @@ export default function App() {
                 'Report fraud immediately — call 1930',
               ].map((rule, i) => (
                 <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 6, fontSize: 12, color: 'var(--muted)', alignItems: 'flex-start' }}>
-                  <span style={{ color: 'var(--green)', flexShrink: 0, fontSize: 13 }}>✓</span>
+                  <span style={{ color: 'var(--green)', flexShrink: 0, fontSize: 13 }}>•</span>
                   {rule}
                 </div>
               ))}
@@ -320,12 +288,7 @@ export default function App() {
         </aside>
       </main>
 
-      {/* ── Footer ─────────────────────────────────────────────────────── */}
-      <footer style={{
-        height: 30, flexShrink: 0,
-        background: 'var(--surface)', borderTop: '1px solid var(--border)',
-        display: 'flex', alignItems: 'center', padding: '0 20px', gap: 20,
-      }}>
+      <footer className="footerbar">
         {result && [
           { k: 'TYPE',  v: result.detected_type || result.type },
           { k: 'SCORE', v: `${result.risk_score}/100` },
@@ -334,11 +297,11 @@ export default function App() {
         ].map(({ k, v }) => (
           <div key={k} style={{ display: 'flex', gap: 5 }}>
             <span className="mono" style={{ fontSize: 9, color: 'var(--dim)', letterSpacing: '0.1em' }}>{k}:</span>
-            <span className="mono" style={{ fontSize: 9, color: 'var(--cyan)' }}>{v}</span>
+            <span className="mono" style={{ fontSize: 9, color: 'var(--text)' }}>{v}</span>
           </div>
         ))}
         <span className="mono" style={{ marginLeft: 'auto', fontSize: 9, color: 'var(--dim)' }}>
-          ML: TF-IDF + Logistic Regression · DB: NCCRP patterns · © Fraud Multiverse 2024
+          ML + rules + live OSINT + graph memory
         </span>
       </footer>
 

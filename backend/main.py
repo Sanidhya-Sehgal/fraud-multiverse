@@ -5,13 +5,12 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
-import re, json
+import json
 from pathlib import Path
 
-from services.phone_service   import analyze_phone
-from services.email_service   import analyze_email
 from services.message_service import analyze_message
-from services.upi_service     import analyze_upi
+from services.automation_agent import run_automated_analysis
+from services.input_classifier import detect_type
 
 app = FastAPI(title="Fraud Multiverse API", version="2.0.0")
 
@@ -34,17 +33,6 @@ class ReportRequest(BaseModel):
     type: str
     reason: Optional[str] = ""
 
-def detect_type(query: str) -> str:
-    q = query.strip()
-    if re.match(r"^[\w.\-]+@[a-z]+$", q.lower()):
-        return "upi"
-    if re.match(r"^[\w.+\-]+@[\w.\-]+\.[a-zA-Z]{2,}$", q):
-        return "email"
-    digits = re.sub(r"[\s\-\+\(\)\.]", "", q)
-    if digits.isdigit() and 7 <= len(digits) <= 15:
-        return "phone"
-    return "message"
-
 @app.get("/")
 async def root():
     return {"name": "Fraud Multiverse API v2", "status": "running"}
@@ -58,16 +46,11 @@ async def analyze_universal(req: UniversalRequest):
     q    = req.query.strip()
     kind = req.type or detect_type(q)
     try:
-        if kind == "phone":   result = analyze_phone(q)
-        elif kind == "email": result = analyze_email(q)
-        elif kind == "upi":   result = analyze_upi(q)
-        elif kind == "message": result = analyze_message(q)
-        else: raise HTTPException(status_code=400, detail=f"Unknown type: {kind}")
+        result = await run_automated_analysis(q, kind)
     except HTTPException:
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-    result["detected_type"] = kind
     return result
 
 @app.post("/analyze/message")

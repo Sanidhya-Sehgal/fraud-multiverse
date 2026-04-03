@@ -28,6 +28,43 @@ CREATE VERTEX Telegram (
     fraud_flag BOOL DEFAULT FALSE
 ) WITH PRIMARY_ID_AS_ATTRIBUTE="true"
 
+CREATE VERTEX Email (
+    PRIMARY_ID email_id STRING,
+    label      STRING,
+    fraud_flag BOOL DEFAULT FALSE,
+    risk_score INT  DEFAULT 0
+) WITH PRIMARY_ID_AS_ATTRIBUTE="true"
+
+CREATE VERTEX Domain (
+    PRIMARY_ID domain_name STRING,
+    label      STRING,
+    fraud_flag BOOL DEFAULT FALSE,
+    risk_score INT  DEFAULT 0
+) WITH PRIMARY_ID_AS_ATTRIBUTE="true"
+
+CREATE VERTEX IP (
+    PRIMARY_ID ip_addr STRING,
+    label      STRING,
+    fraud_flag BOOL DEFAULT FALSE,
+    risk_score INT  DEFAULT 0
+) WITH PRIMARY_ID_AS_ATTRIBUTE="true"
+
+CREATE VERTEX Username (
+    PRIMARY_ID user_handle STRING,
+    label      STRING,
+    fraud_flag BOOL DEFAULT FALSE,
+    risk_score INT  DEFAULT 0
+) WITH PRIMARY_ID_AS_ATTRIBUTE="true"
+
+CREATE VERTEX AnalysisEvent (
+    PRIMARY_ID event_id  STRING,
+    input      STRING,
+    entity_type STRING,
+    timestamp  UINT,
+    risk_score INT,
+    risk_level STRING
+) WITH PRIMARY_ID_AS_ATTRIBUTE="true"
+
 CREATE VERTEX Device (
     PRIMARY_ID device_id STRING,
     label      STRING,
@@ -50,6 +87,16 @@ CREATE UNDIRECTED EDGE shares_device (
     FROM Phone,  TO Device
   | FROM Device, TO Phone
 )
+
+CREATE DIRECTED EDGE observed (
+        FROM AnalysisEvent, TO Phone
+    | FROM AnalysisEvent, TO UPI
+    | FROM AnalysisEvent, TO Telegram
+    | FROM AnalysisEvent, TO Email
+    | FROM AnalysisEvent, TO Domain
+    | FROM AnalysisEvent, TO IP
+    | FROM AnalysisEvent, TO Username
+) WITH STATS="OUTDEGREE_BY_EDGETYPE"
 
 // ── STEP 4: Install schema ──────────────────────────────────────────────────
 INSTALL QUERY ALL

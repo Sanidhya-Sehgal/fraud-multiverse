@@ -1,7 +1,26 @@
 import ScoreGauge from './ScoreGauge'
 
-const TYPE_ICON = { phone: '📱', email: '✉️', upi: '💳', message: '💬' }
-const TYPE_LABEL = { phone: 'Phone Number', email: 'Email Address', upi: 'UPI ID', message: 'Message' }
+const TYPE_ICON = {
+  phone: '📱',
+  ip: '🧭',
+  email: '✉️',
+  upi: '💳',
+  domain: '🌐',
+  username: '👤',
+  telegram: '📨',
+  message: '💬',
+}
+
+const TYPE_LABEL = {
+  phone: 'Phone Number',
+  ip: 'IP Address',
+  email: 'Email Address',
+  upi: 'UPI ID',
+  domain: 'Domain',
+  username: 'Username',
+  telegram: 'Telegram Handle',
+  message: 'Message',
+}
 
 function Flag({ text, index }) {
   const isPositive = text.toLowerCase().includes('legitimate') ||

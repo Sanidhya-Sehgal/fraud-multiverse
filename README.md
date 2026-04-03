@@ -1,16 +1,19 @@
 # Fraud Multiverse v2 - Real-Time Scam Detection
 
 Fraud Multiverse is a full-stack fraud analysis app with a FastAPI backend and React frontend.
-It detects suspicious phone numbers, emails, UPI IDs, and message content using rules, known-fraud data, and an ML classifier for messages.
+It now supports an automated regex-first routing agent that classifies input and triggers live API calls, then stores each analysis event in TigerGraph.
 
 ## Features
 
 | Input type | Detection approach |
 | --- | --- |
-| Phone number | Fraud DB lookup + pattern checks + phonenumbers validation |
-| Email address | Fraud DB lookup + spoofing/domain heuristics + TLD risk checks |
+| Phone number | Fraud DB lookup + pattern checks + phonenumbers validation + live phone API + optional Telegram phone search |
+| IP address | Live IP intelligence lookup (geo/ASN/proxy signals) + scoring |
+| Email address | Fraud DB lookup + spoofing/domain heuristics + live email validator API |
 | UPI ID | Fraud DB lookup + PSP handle checks + impersonation keywords |
 | Message/SMS | TF-IDF + Logistic Regression + rule-based scam patterns |
+| Username / Telegram handle | Sherlock-style social presence scan + Telegram public profile check |
+| Domain | RDAP WHOIS-style lookup + heuristics |
 
 ## Project Structure
 
@@ -87,7 +90,7 @@ docker run --rm -p 8000:8000 --env-file .env fraud-multiverse-backend
 ## API Endpoints
 
 ```text
-POST /analyze           - Universal analyzer (auto-detects type)
+POST /analyze           - Universal analyzer (auto-detects phone/ip/email/upi/domain/username/telegram/message)
 POST /analyze/message   - Message-only analyzer
 POST /report            - Report suspicious item
 GET  /stats             - Fraud DB + model stats
@@ -98,10 +101,53 @@ Example payload for POST /analyze:
 
 ```json
 { "query": "9999999999" }
+{ "query": "8.8.8.8" }
 { "query": "kyc@rbi-india.xyz" }
+{ "query": "support_team_007" }
+{ "query": "fake-kyc-alert.xyz" }
 { "query": "Your KYC expired click here..." }
 { "query": "reward@ybl", "type": "upi" }
 ```
+
+## Automation Flow
+
+`POST /analyze` now runs an automation pipeline:
+
+1. Regex classifier identifies the most likely entity type.
+2. Type-specific analyzers run (phone/email/upi/message/domain/username/telegram).
+3. External OSINT APIs are called depending on type.
+4. A graph event is written to TigerGraph (`AnalysisEvent` -> entity vertex).
+
+The response includes:
+
+- `automation` summary (agent name, provider count, graph write status)
+- `graph_write` status payload
+- `external_sources` (raw provider responses) when available
+
+## Telegram Lookup Setup
+
+Telegram username checks can use either the public `t.me/<username>` page or the official Telegram API via Telethon.
+
+To enable the official path, configure:
+
+```env
+TELEGRAM_API_ID=123456
+TELEGRAM_API_HASH=your_api_hash
+TELEGRAM_SESSION_NAME=telegram_lookup
+```
+
+You can get `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` from https://my.telegram.org. Telethon uses a local session file by default, so `TELEGRAM_SESSION_NAME` is just the file base name. The first login creates the `.session` file; after that, the app reuses it automatically. This setup is suitable for resolving public usernames and checking whether an account exists.
+
+Telegram does not provide a general official API to search arbitrary phone numbers globally. For phone-number-to-Telegram enrichment, the app still uses an optional webhook integration.
+
+If you want phone-number-to-Telegram enrichment, configure an internal or third-party webhook that accepts `GET ?phone=<number>` and returns JSON results:
+
+```env
+TELEGRAM_PHONE_LOOKUP_URL=https://your-service.example.com/telegram/lookup
+TELEGRAM_PHONE_LOOKUP_TOKEN=optional-bearer-token
+```
+
+The webhook should return a JSON body with a `results` array. If that array is non-empty, the app will flag the number as appearing in Telegram lookup results.
 
 ## Sample Inputs
 
@@ -141,8 +187,9 @@ Your account XXXX1234 credited Rs 5000. Balance: Rs 23,450. -SBI
 
 ## TigerGraph Integration Notes
 
-This repo includes TigerGraph connection placeholders in backend/.env.example and a starter schema in tigergraph/schema_and_queries.gsql.
-Planned graph use case: connect entities like phone, email, UPI, account, and device; then run k-hop traversals to uncover fraud rings and suspicious relationship chains.
+This repo includes TigerGraph connection placeholders in backend/.env.example and an updated schema in tigergraph/schema_and_queries.gsql.
+The pipeline writes one `AnalysisEvent` vertex per API call and links it to the entity (`Phone`, `Email`, `Domain`, `Username`, `Telegram`, `UPI`) via the `observed` edge.
+You can then run k-hop traversals to uncover fraud rings and suspicious relationship chains.
 
 ## Helplines (India)
 
