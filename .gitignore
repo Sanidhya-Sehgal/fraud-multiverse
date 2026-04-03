@@ -1,0 +1,87 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor/IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+.eggs/
+*.egg-info/
+*.egg
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+.cache/
+
+# Virtual environments
+.venv/
+backend/venv/
+env/
+ENV/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment/secrets
+.env
+.env.*
+*.pem
+*.key
+secrets.*
+credentials.*
+
+# Logs
+*.log
+logs/
+
+# Node (if frontend/tools exist)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.next/
+.nuxt/
+dist/
+
+# Data/artifacts (common for fraud/ML projects)
+data/raw/
+data/interim/
+data/processed/
+artifacts/
+models/
+checkpoints/
+mlruns/
+wandb/
+*.parquet
+*.feather
+*.h5
+*.ckpt
+*.pkl
+*.joblib
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Git
+*.orig

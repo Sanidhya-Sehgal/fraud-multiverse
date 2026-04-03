@@ -1,52 +1,44 @@
-# 🌐 Fraud Multiverse — Cross-Platform Scam Detection System
+# Fraud Multiverse v2 - Real-Time Scam Detection
 
-> Hackathon Prototype · TigerGraph + FastAPI + React + Cytoscape.js
+Fraud Multiverse is a full-stack fraud analysis app with a FastAPI backend and React frontend.
+It detects suspicious phone numbers, emails, UPI IDs, and message content using rules, known-fraud data, and an ML classifier for messages.
 
----
+## Features
 
-## 📁 Project Structure
+| Input type | Detection approach |
+| --- | --- |
+| Phone number | Fraud DB lookup + pattern checks + phonenumbers validation |
+| Email address | Fraud DB lookup + spoofing/domain heuristics + TLD risk checks |
+| UPI ID | Fraud DB lookup + PSP handle checks + impersonation keywords |
+| Message/SMS | TF-IDF + Logistic Regression + rule-based scam patterns |
 
-```
-fraud-multiverse/
-├── backend/
-│   ├── main.py              # FastAPI app (analyze, message-scan endpoints)
-│   ├── requirements.txt
-│   └── .env.example         # TigerGraph credentials template
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx          # Root layout (3-column: search | graph | score)
-│   │   ├── components/
-│   │   │   ├── GraphView.jsx    # Cytoscape.js graph renderer
-│   │   │   ├── FraudScore.jsx   # Animated score ring + reasons
-│   │   │   ├── SearchPanel.jsx  # ID input + demo shortcuts
-│   │   │   └── MessageScanner.jsx # Keyword-based scam detector
-│   │   ├── utils/api.js     # Axios API client
-│   │   └── index.css        # Cyberpunk dark theme
-│   ├── package.json
-│   └── vite.config.js       # Proxies /api → localhost:8000
-├── tigergraph/
-│   └── schema_and_queries.gsql  # Full GSQL: schema + data + k_hop query
-└── README.md
-```
+## Project Structure
 
----
+- backend: FastAPI API, data, services, ML logic
+- frontend: Vite + React user interface
+- tigergraph: Graph schema/query draft for relationship tracing
 
-## ⚡ Quick Start (Demo Mode — No TigerGraph Needed)
+## Prerequisites
 
-The backend ships with a **rich mock dataset** that activates automatically when TigerGraph is unreachable. You can demo the full UI immediately.
+- Python 3.11, 3.12, or 3.13 recommended
+- Node.js 18+
+- npm
+
+Note: Python 3.14 can fail with older pydantic-core builds. This repo now pins a newer pydantic version in backend/requirements.txt to avoid that issue.
+
+## Local Setup
 
 ### 1. Backend
 
 ```bash
 cd backend
 python -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
+source venv/bin/activate
 pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Backend will be live at: http://localhost:8000
-Swagger docs:            http://localhost:8000/docs
+Backend docs: http://localhost:8000/docs
 
 ### 2. Frontend
 
@@ -56,132 +48,106 @@ npm install
 npm run dev
 ```
 
-Frontend will be live at: http://localhost:5173
+Frontend app: http://localhost:5173
 
----
+## Docker (Microservices)
 
-## 🐯 TigerGraph Cloud Setup
+This repo now includes Dockerfiles for both services and a root compose file:
 
-### Step 1 — Create a Free Cloud Instance
+- backend/Dockerfile
+- frontend/Dockerfile
+- docker-compose.yml
 
-1. Go to https://tgcloud.io and sign up (free tier available)
-2. Create a new solution — choose **Blank Graph**
-3. Note your **subdomain** (e.g., `abc123.i.tgcloud.io`)
+Run both services together:
 
-### Step 2 — Run the GSQL Schema
-
-1. Open **TigerGraph Studio** → GSQL Editor
-2. Paste and run the contents of `tigergraph/schema_and_queries.gsql` **in order**:
-   - Section 1: `CREATE GRAPH`
-   - Section 2+3: Vertex + Edge types
-   - Section 5: Insert sample data
-   - Section 6: Install `k_hop` query
-
-### Step 3 — Get API Token
-
-In GSQL:
-```sql
-CREATE SECRET my_secret
-```
-Note the secret, then call the REST token endpoint:
 ```bash
-curl -X POST "https://YOUR_SUBDOMAIN.i.tgcloud.io/restpp/requesttoken" \
-  -d '{"graph":"FraudMultiverse","secret":"YOUR_SECRET"}'
+cp backend/.env.example backend/.env
+docker compose up --build
 ```
 
-### Step 4 — Configure Backend
+Access:
+
+- Frontend: http://localhost:5173
+- Backend API docs: http://localhost:8000/docs
+
+Stop services:
+
+```bash
+docker compose down
+```
+
+Optional: run only backend container
 
 ```bash
 cd backend
-cp .env.example .env
-# Edit .env:
-#   TG_HOST=https://YOUR_SUBDOMAIN.i.tgcloud.io
-#   TG_GRAPH=FraudMultiverse
-#   TG_SECRET=your_secret
+docker build -t fraud-multiverse-backend .
+docker run --rm -p 8000:8000 --env-file .env fraud-multiverse-backend
 ```
 
-Then restart the backend:
-```bash
-uvicorn main:app --reload --port 8000
+## API Endpoints
+
+```text
+POST /analyze           - Universal analyzer (auto-detects type)
+POST /analyze/message   - Message-only analyzer
+POST /report            - Report suspicious item
+GET  /stats             - Fraud DB + model stats
+GET  /health            - Health check
 ```
 
-The status dot in the header will turn **cyan** when TigerGraph is reachable.
+Example payload for POST /analyze:
 
----
-
-## 🔌 API Reference
-
-### `POST /analyze`
 ```json
-// Request
-{ "id": "9876543210" }
-
-// Response
-{
-  "id": "9876543210",
-  "fraud_score": 70,
-  "risk_level": "HIGH",
-  "reasons": [
-    "Connected to 3 flagged fraud node(s)",
-    "Shares device with a known fraud node"
-  ],
-  "graph_data": {
-    "nodes": [...],
-    "edges": [...]
-  }
-}
+{ "query": "9999999999" }
+{ "query": "kyc@rbi-india.xyz" }
+{ "query": "Your KYC expired click here..." }
+{ "query": "reward@ybl", "type": "upi" }
 ```
 
-### `POST /message-scan`
-```json
-// Request
-{ "message": "Urgent! Click link to verify OTP and earn money" }
+## Sample Inputs
 
-// Response
-{
-  "scam_probability": 0.75,
-  "risk_level": "HIGH",
-  "matched_keywords": ["urgent", "click link", "otp", "earn money"],
-  "message_length": 52
-}
+Phone:
+
+```text
+9999999999
+1400001234
++91 98765 43210
 ```
 
-### `GET /graph/{node_id}?hops=2`
-Returns raw graph data for a node.
+Email:
 
----
+```text
+kyc@rbi-india-official.xyz
+support@sbi-bank-alert.com
+helpdesk@hdfc-secure.net
+user@sbi.co.in
+```
 
-## 🧠 Fraud Scoring Logic
+UPI:
 
-| Rule | Score |
-|------|-------|
-| Any connected node has `fraud_flag = true` | +40 |
-| Shares device with a fraud node | +20 |
-| Linked to suspicious Telegram account | +10 |
-| Maximum possible score | 100 |
+```text
+reward@ybl
+helpdesk@upi
+john@oksbi
+rahul@hdfcbank
+```
 
-Risk levels: `LOW` (0–39) · `MEDIUM` (40–69) · `HIGH` (70–100)
+Message:
 
----
+```text
+Your SBI KYC expired. Update at sbi-kyc.xyz within 24 hours or account blocked.
+Congratulations! You won Rs 25 lakh. Pay Rs 500 processing fee to claim prize.
+Your account XXXX1234 credited Rs 5000. Balance: Rs 23,450. -SBI
+```
 
-## 🎨 Demo Identifiers (pre-loaded mock data)
+## TigerGraph Integration Notes
 
-| ID | Expected Result |
-|----|-----------------|
-| `9876543210` | HIGH risk (mixed connections) |
-| `9123456789` | HIGH risk (known fraudster) |
-| `8800001234` | LOW risk (clean account) |
-| `7700009999` | MEDIUM risk (suspicious UPI) |
+This repo includes TigerGraph connection placeholders in backend/.env.example and a starter schema in tigergraph/schema_and_queries.gsql.
+Planned graph use case: connect entities like phone, email, UPI, account, and device; then run k-hop traversals to uncover fraud rings and suspicious relationship chains.
 
----
+## Helplines (India)
 
-## 🏗️ Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Graph DB | TigerGraph Cloud (REST API + GSQL) |
-| Backend | FastAPI + httpx |
-| Frontend | React 18 + Vite |
-| Styling | Tailwind CSS + custom CSS variables |
-| Graph Viz | Cytoscape.js + cytoscape-fcose layout |
-| HTTP | Axios (frontend) + httpx (backend) |
+- 1930: Cyber Crime Helpline
+- 14440: TRAI Spam Calls
+- 1909: DND Violations
+- 155260: RBI Banking Fraud
+- cybercrime.gov.in: Online complaint portal
